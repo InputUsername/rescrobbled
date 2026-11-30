@@ -209,9 +209,13 @@ fn override_from_environment(config: &mut Config) -> Result<()> {
 }
 
 pub fn load_config() -> Result<Config> {
-    let mut path = config_dir()?;
-
-    path.push(CONFIG_FILE);
+    let path = if let Some(path) = env::var_os("RESCROBBLED_CONFIG") {
+        PathBuf::from(path)
+    } else {
+        let mut path = config_dir()?;
+        path.push(CONFIG_FILE);
+        path
+    };
 
     if !path.exists() {
         fs::write(&path, Config::template()).context("Failed to create config template")?;
