@@ -40,6 +40,8 @@ token = "User token"
 
 All settings are optional, although rescrobbled isn't very useful without Last.fm or ListenBrainz credentials. ;-)
 
+The config file location can be overridden using the `RESCROBBLED_CONFIG` environment variable.
+
 If the config file doesn't exist, rescrobbled will generate an example config for you when you run it for the first time.
 
 <table>

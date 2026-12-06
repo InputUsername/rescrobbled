@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added the ability to change the config file location using the `RESCROBBLED_CONFIG` environment variable
+- Updated dependencies
+
 ## v0.10.1 (2026-11-22)
 
 - Updated dependencies
