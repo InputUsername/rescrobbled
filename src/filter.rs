@@ -56,13 +56,15 @@ pub fn filter_metadata(config: &Config, track: Track, metadata: &Metadata) -> Re
         .and_then(|value| value.as_str_array())
         .unwrap_or_default();
 
-    let buffer = format!(
-        "{}\n{}\n{}\n{}\n",
+    let buffer = vec![
         track.artist(),
         track.title(),
         track.album().unwrap_or(""),
-        genre.join(","),
-    );
+        &genre.join(","),
+        &metadata.album_artists().unwrap_or_default().join(","),
+        metadata.url().unwrap_or(""),
+    ]
+    .join("\n");
     stdin
         .write_all(buffer.as_bytes())
         .context("Failed to write track metadata to filter script stdin")?;

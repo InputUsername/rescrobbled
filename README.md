@@ -85,7 +85,9 @@ If the config file doesn't exist, rescrobbled will generate an example config fo
                 <li>artist;</li>
                 <li>song title;</li>
                 <li>album name;</li>
-                <li>zero or more comma-separated (<code>,</code>) genre(s)</li>
+                <li>zero or more comma-separated (<code>,</code>) genres</li>
+                <li>zero or more comma-separated album artists</li>
+                <li>URL</li>
             </ul>
             </p>
             <p>The script should write the filtered artist, song title and album name on corresponding lines of its standard output.
