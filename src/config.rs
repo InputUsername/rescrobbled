@@ -51,6 +51,16 @@ fn serialize_duration_seconds<S: Serializer>(
     }
 }
 
+fn deserialize_percentage<'de, D: Deserializer<'de>>(de: D) -> Result<Option<f64>, D::Error> {
+    let p = f64::deserialize(de)?;
+    if !(0.0..=100.0).contains(&p) {
+        return Err(serde::de::Error::custom(format!(
+            "percentage must be between 0 and 100, got {p}"
+        )));
+    }
+    Ok(Some(p))
+}
+
 fn deserialize_regex_set<'de, D: Deserializer<'de>>(de: D) -> Result<Option<RegexSet>, D::Error> {
     let set: Vec<String> = Vec::deserialize(de)?;
     RegexSet::new(set)
@@ -92,6 +102,8 @@ pub struct Config {
         serialize_with = "serialize_duration_seconds"
     )]
     pub min_play_time: Option<Duration>,
+    #[serde(default, deserialize_with = "deserialize_percentage")]
+    pub min_play_percentage: Option<f64>,
     #[serde(
         default,
         deserialize_with = "deserialize_regex_set",
@@ -116,6 +128,7 @@ impl Config {
             lastfm_secret: Some(LastFmSecret::default()),
             listenbrainz_token: None,
             min_play_time: Some(Duration::from_secs(0)),
+            min_play_percentage: Some(0.0),
             player_whitelist: Some(RegexSet::default()),
             player_ignorelist: Some(RegexSet::default()),
             filter_script: Some(PathBuf::new()),
@@ -197,7 +210,11 @@ fn override_from_environment(config: &mut Config) -> Result<()> {
     );
     replace_if_some(
         &mut config.min_play_time,
-        get_envvar::<u64>("MIN_PLAY_TIME").map(|t| t.map(Duration::from_secs))?,
+        get_envvar("MIN_PLAY_TIME").map(|t| t.map(Duration::from_secs))?,
+    );
+    replace_if_some(
+        &mut config.min_play_percentage,
+        get_envvar("MIN_PLAY_PERCENTAGE")?,
     );
     replace_if_some(&mut config.filter_script, get_envvar("FILTER_SCRIPT")?);
     replace_if_some(

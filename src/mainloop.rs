@@ -31,14 +31,22 @@ const POLL_INTERVAL: Duration = Duration::from_millis(500);
 const MIN_LENGTH: Duration = Duration::from_secs(30);
 const MIN_PLAY_TIME: Duration = Duration::from_secs(4 * 60);
 
+fn duration_percentage(d: Duration, percentage: f64) -> Duration {
+    Duration::from_secs_f64(d.as_secs_f64() * percentage / 100.0)
+}
+
 fn get_min_play_time(config: &Config, track_length: Duration) -> Duration {
-    config.min_play_time.unwrap_or_else(|| {
-        if (track_length / 2) < MIN_PLAY_TIME {
-            track_length / 2
-        } else {
-            MIN_PLAY_TIME
-        }
-    })
+    let by_time = config
+        .min_play_time
+        .unwrap_or_else(|| Duration::min(track_length / 2, MIN_PLAY_TIME));
+
+    let by_percentage = config
+        .min_play_percentage
+        .map_or(Duration::ZERO, |percentage| {
+            duration_percentage(track_length, percentage)
+        });
+
+    Duration::max(by_time, by_percentage)
 }
 
 pub fn run(config: Config, services: Vec<Service>) -> Result<()> {
@@ -192,5 +200,62 @@ pub fn run(config: Config, services: Vec<Service>) -> Result<()> {
         }
 
         thread::sleep(POLL_INTERVAL);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_duration_percentage() {
+        assert_eq!(
+            duration_percentage(Duration::from_secs(1234), 49.1),
+            Duration::from_secs_f64(605.894)
+        );
+    }
+
+    #[test]
+    fn test_get_min_play_time() {
+        let track_length = Duration::from_secs(215); // 3m35s
+
+        assert_eq!(
+            get_min_play_time(&Config::default(), track_length),
+            track_length / 2
+        );
+
+        assert_eq!(
+            get_min_play_time(
+                &Config {
+                    min_play_time: Some(Duration::from_secs(30)),
+                    ..Default::default()
+                },
+                track_length
+            ),
+            Duration::from_secs(30)
+        );
+
+        assert_eq!(
+            get_min_play_time(
+                &Config {
+                    min_play_percentage: Some(75.0),
+                    ..Default::default()
+                },
+                track_length
+            ),
+            Duration::from_secs_f32(161.25)
+        );
+
+        assert_eq!(
+            get_min_play_time(
+                &Config {
+                    min_play_time: Some(Duration::from_secs(30)),
+                    min_play_percentage: Some(50.0),
+                    ..Default::default()
+                },
+                track_length
+            ),
+            Duration::from_secs_f64(107.5)
+        );
     }
 }
