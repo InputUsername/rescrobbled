@@ -2,7 +2,7 @@
 
 import sys
 
-artist, title, album, genres = (l.rstrip() for l in sys.stdin.readlines())
+artist, title, album, genres, *_ = (l.rstrip() for l in sys.stdin.readlines())
 genres = genres.lower().split(',')
 
 IGNORED_GENRES = {'country', 'idm'}
