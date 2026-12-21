@@ -85,8 +85,8 @@ If the config file doesn't exist, rescrobbled will generate an example config fo
                 <li>artist;</li>
                 <li>song title;</li>
                 <li>album name;</li>
-                <li>zero or more comma-separated (<code>,</code>) genres</li>
-                <li>zero or more comma-separated album artists</li>
+                <li>zero or more comma-separated (<code>,</code>) genres;</li>
+                <li>zero or more comma-separated album artists;</li>
                 <li>URL</li>
             </ul>
             </p>
