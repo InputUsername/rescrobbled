@@ -23,7 +23,7 @@ serde = { version = "1.0.228", features = ["derive"] }
 toml = "1.1.2"
 dirs = "7.0.0"
 anyhow = "1.0.102"
-rpassword = "7.5.4"
+rpassword = "8.0.0"
 shellexpand = "3.1.2"
 regex = "1.12.3"
 
