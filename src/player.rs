@@ -25,13 +25,13 @@ const INIT_WAIT_TIME: Duration = Duration::from_secs(1);
 
 const BUS_NAME_PREFIX: &str = "org.mpris.MediaPlayer2.";
 
-/// Determine if a player is running and actually playing music.
-pub fn is_active(player: &Player) -> bool {
+/// Avoid contacting a player that has already exited.
+pub fn playback_status(player: &Player) -> Option<PlaybackStatus> {
     if !player.is_running() {
-        return false;
+        return None;
     }
 
-    matches!(player.get_playback_status(), Ok(PlaybackStatus::Playing))
+    player.get_playback_status().ok()
 }
 
 /// Determine if the MPRIS identity or the unique part of the D-Bus bus name
@@ -71,27 +71,21 @@ fn is_ignorelisted(config: &Config, player: &Player) -> bool {
     false
 }
 
+/// Look for an eligible player without waiting for playback to start.
+pub fn find_active_player(config: &Config, finder: &PlayerFinder) -> Option<Player> {
+    finder.iter_players().ok()?.flatten().find(|player| {
+        playback_status(player) == Some(PlaybackStatus::Playing)
+            && is_whitelisted(config, player)
+            && !is_ignorelisted(config, player)
+    })
+}
+
 /// Wait for any (whitelisted, not ignorelisted) player to become active again.
 pub fn wait_for_player(config: &Config, finder: &PlayerFinder) -> Player {
     loop {
-        let players = match finder.iter_players() {
-            Ok(players) => players,
-            _ => {
-                thread::sleep(INIT_WAIT_TIME);
-                continue;
-            }
-        };
-
-        for player in players {
-            if let Ok(player) = player
-                && is_active(&player)
-                && is_whitelisted(config, &player)
-                && !is_ignorelisted(config, &player)
-            {
-                return player;
-            }
+        if let Some(player) = find_active_player(config, finder) {
+            return player;
         }
-
         thread::sleep(INIT_WAIT_TIME);
     }
 }
